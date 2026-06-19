@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina - Aprendizaje Lector</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        // Lexend is known to be very good for reading difficulties / dyslexia
+                        sans: ['Lexend', 'sans-serif'], 
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#F7F3E8',
+                            200: '#EAE0C8',
+                        },
+                        softblue: {
+                            50: '#F0F8FF',
+                            100: '#E0F0FE',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base para mejorar la legibilidad */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+            letter-spacing: 0.05em; /* Espaciado extra para facilitar la lectura */
+            line-height: 1.6;
+        }
+
+        /* Temas de color accesibles */
+        body.theme-cream { background-color: #F7F3E8; color: #2d3748; }
+        body.theme-blue { background-color: #F0F8FF; color: #1a202c; }
+        body.theme-light { background-color: #ffffff; color: #1f2937; }
+
+        /* Clases dinámicas para tamaño de texto */
+        .text-size-normal { font-size: 16px; }
+        .text-size-large { font-size: 20px; }
+        .text-size-xlarge { font-size: 24px; }
+
+        /* Animaciones para las interacciones */
+        .bounce-in {
+            animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .shake-error {
+            animation: shake 0.4s ease-in-out both;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Animación de carga para la IA */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #f59e0b; /* amber-500 */
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Ocultar scrollbar para un diseño más limpio */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+
+<body class="theme-cream text-size-normal min-h-screen flex flex-col">
+
+    <!-- Navegación y Barra de Accesibilidad -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-400 text-white p-2 rounded-xl">
+                    <i class="fas fa-book-open text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-800">Lumina</h1>
+            </div>
+
+            <!-- Controles de Accesibilidad -->
+            <div class="flex items-center gap-2 bg-slate-100 p-2 rounded-2xl flex-wrap justify-center">
+                <span class="text-sm font-medium text-slate-600 mr-2 hidden md:inline">Accesibilidad:</span>
+                
+                <!-- Tamaño de texto -->
+                <button onclick="changeTextSize('normal')" class="w-10 h-10 rounded-xl bg-white shadow-sm hover:bg-slate-50 flex items-center justify-center font-bold" title="Texto Normal">A</button>
+                <button onclick="changeTextSize('large')" class="w-10 h-10 rounded-xl bg-white shadow-sm hover:bg-slate-50 flex items-center justify-center font-bold text-lg" title="Texto Grande">A+</button>
+                <button onclick="changeTextSize('xlarge')" class="w-10 h-10 rounded-xl bg-white shadow-sm hover:bg-slate-50 flex items-center justify-center font-bold text-xl" title="Texto Extra Grande">A++</button>
+                
+                <div class="w-px h-6 bg-slate-300 mx-1"></div>
+                
+                <!-- Temas de color -->
+                <button onclick="changeTheme('cream')" class="w-10 h-10 rounded-xl bg-[#F7F3E8] border-2 border-slate-200 hover:border-amber-400" title="Tema Crema (Relajante)"></button>
+                <button onclick="changeTheme('blue')" class="w-10 h-10 rounded-xl bg-[#F0F8FF] border-2 border-slate-200 hover:border-blue-400" title="Tema Azul (Contraste Suave)"></button>
+                <button onclick="changeTheme('light')" class="w-10 h-10 rounded-xl bg-white border-2 border-slate-200 hover:border-slate-400" title="Tema Blanco"></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl mx-auto w-full px-4 py-8 flex flex-col md:flex-row gap-6">
+        
+        <!-- Menú Lateral / Pestañas -->
+        <aside class="md:w-64 flex-shrink-0">
+            <nav class="flex flex-row md:flex-col gap-2 overflow-x-auto pb-2 md:pb-0">
+                <button onclick="showTab('tab-silabas')" id="btn-silabas" class="tab-btn w-full flex items-center gap-3 p-4 rounded-2xl bg-amber-100 text-amber-900 font-semibold shadow-sm transition-all whitespace-nowrap md:whitespace-normal">
+                    <i class="fas fa-puzzle-piece text-xl"></i>
+                    <span>1. Sílabas</span>
+                </button>
+                <button onclick="showTab('tab-lectura')" id="btn-lectura" class="tab-btn w-full flex items-center gap-3 p-4 rounded-2xl bg-white text-slate-600 hover:bg-slate-50 font-medium transition-all whitespace-nowrap md:whitespace-normal">
+                    <i class="fas fa-glasses text-xl"></i>
+                    <span>2. Lectura Corta</span>
+                </button>
+                <button onclick="showTab('tab-palabras')" id="btn-palabras" class="tab-btn w-full flex items-center gap-3 p-4 rounded-2xl bg-white text-slate-600 hover:bg-slate-50 font-medium transition-all whitespace-nowrap md:whitespace-normal">
+                    <i class="fas fa-eye text-xl"></i>
+                    <span>3. Ojo Atento</span>
+                </button>
+                <button onclick="showTab('tab-ia-cuentos')" id="btn-ia-cuentos" class="tab-btn w-full flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-r from-purple-100 to-indigo-100 text-indigo-900 hover:from-purple-200 hover:to-indigo-200 font-medium transition-all whitespace-nowrap md:whitespace-normal border border-indigo-200">
+                    <i class="fas fa-wand-magic-sparkles text-xl text-purple-600"></i>
+                    <span class="font-bold">✨ 4. Cuentos Mágicos</span>
+                </button>
+                
+                <div class="w-full h-px bg-slate-200 my-2 hidden md:block"></div>
+                
+                <!-- Botón de Administrador -->
+                <button onclick="requestAdminAccess()" id="btn-admin" class="tab-btn w-full flex items-center gap-3 p-4 rounded-2xl bg-slate-800 text-white hover:bg-slate-700 font-medium transition-all whitespace-nowrap md:whitespace-normal mt-2 md:mt-0">
+                    <i class="fas fa-chart-pie text-xl"></i>
+                    <span>Panel Admin</span>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Área de Contenido de las Actividades -->
+        <section class="flex-grow bg-white rounded-3xl shadow-sm border border-slate-100 p-6 md:p-10 relative overflow-hidden">
+            
+            <!-- Mensaje de Feedback (Oculto por defecto) -->
+            <div id="feedback-modal" class="absolute inset-0 bg-white/90 z-40 flex items-center justify-center hidden backdrop-blur-sm">
+                <div class="bg-white p-8 rounded-3xl shadow-xl text-center max-w-sm mx-4 transform transition-transform scale-95" id="feedback-content">
+                    <div id="feedback-icon" class="text-6xl mb-4">⭐</div>
+                    <h2 id="feedback-title" class="text-2xl font-bold mb-2 text-slate-800">¡Muy bien!</h2>
+                    <p id="feedback-text" class="text-slate-600 mb-6">Has completado el ejercicio correctamente.</p>
+                    <button onclick="closeFeedback()" class="bg-amber-400 hover:bg-amber-500 text-white font-bold py-3 px-8 rounded-full transition-colors w-full">
+                        Continuar
+                    </button>
+                </div>
+            </div>
+
+            <!-- ACTIVIDAD 1: SÍLABAS -->
+            <div id="tab-silabas" class="tab-content block bounce-in">
+                <div class="flex justify-between items-start mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Construye la Palabra</h2>
+                        <p class="text-slate-600">Toca las sílabas en el orden correcto para formar la palabra del dibujo.</p>
+                    </div>
+                    <button onclick="speakText('Toca las sílabas en el orden correcto para formar la palabra del dibujo.')" class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center hover:bg-blue-200 transition-colors" title="Escuchar instrucciones">
+                        <i class="fas fa-volume-up text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <!-- Imagen representativa -->
+                    <div class="text-8xl mb-8" id="s-image">🐶</div>
+                    
+                    <!-- Zona donde se forman las palabras -->
+                    <div class="w-full max-w-md min-h-[80px] bg-slate-50 border-4 border-dashed border-slate-200 rounded-2xl mb-8 flex items-center justify-center gap-2 p-4 flex-wrap" id="s-dropzone">
+                        <!-- Las sílabas seleccionadas irán aquí -->
+                    </div>
+
+                    <!-- Sílabas disponibles para elegir -->
+                    <div class="flex gap-4 flex-wrap justify-center" id="s-options">
+                        <!-- Botones generados por JS -->
+                    </div>
+
+                    <div class="mt-8 flex gap-4">
+                        <button onclick="resetSilabas()" class="px-6 py-3 rounded-full bg-slate-200 text-slate-700 font-semibold hover:bg-slate-300 transition-colors">
+                            <i class="fas fa-undo mr-2"></i> Limpiar
+                        </button>
+                        <button onclick="checkSilabas()" class="px-6 py-3 rounded-full bg-green-500 text-white font-semibold hover:bg-green-600 transition-colors shadow-md shadow-green-200">
+                            <i class="fas fa-check mr-2"></i> Comprobar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTIVIDAD 2: LECTURA -->
+            <div id="tab-lectura" class="tab-content hidden bounce-in">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Lectura Corta</h2>
+                        <p class="text-slate-600">Lee la historia (o escúchala) y responde la pregunta.</p>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 rounded-3xl p-6 md:p-8 mb-8 relative">
+                    <button onclick="readStory()" class="absolute top-4 right-4 w-12 h-12 rounded-full bg-amber-200 text-amber-800 flex items-center justify-center hover:bg-amber-300 transition-colors shadow-sm" title="Leer en voz alta">
+                        <i class="fas fa-volume-up text-xl" id="story-audio-icon"></i>
+                    </button>
+                    
+                    <h3 class="text-2xl font-bold text-amber-900 mb-4" id="l-title">El Oso Tito</h3>
+                    <p class="text-amber-900/80 text-lg md:text-xl leading-relaxed" id="l-story">
+                        Tito es un oso perezoso que vive en un bosque muy verde. A Tito le encanta caminar lento, buscar miel en los árboles altos y dormir largas siestas por la tarde. Su mejor amiga es una ardilla llamada Lola.
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 rounded-3xl p-6 md:p-8 border border-slate-100">
+                    <div class="flex items-center gap-3 mb-6">
+                        <button onclick="speakText(document.getElementById('l-question').innerText)" class="w-10 h-10 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center hover:bg-slate-300">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                        <h4 class="text-xl font-semibold text-slate-800" id="l-question">¿Qué le gusta buscar a Tito en los árboles?</h4>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="l-options">
+                        <!-- Opciones generadas por JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTIVIDAD 3: OJO ATENTO (Palabras Similares) -->
+            <div id="tab-palabras" class="tab-content hidden bounce-in">
+                <div class="flex justify-between items-start mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Ojo Atento</h2>
+                        <p class="text-slate-600">Encuentra la palabra correcta que describe el dibujo. ¡Cuidado con las letras tramposas!</p>
+                    </div>
+                    <button onclick="speakText('Encuentra la palabra correcta que describe el dibujo.')" class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center hover:bg-blue-200 transition-colors">
+                        <i class="fas fa-volume-up text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="flex flex-col items-center justify-center py-8">
+                    <div class="w-48 h-48 bg-indigo-50 rounded-full flex items-center justify-center text-8xl mb-10 shadow-inner" id="p-image">
+                        🐈
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-4 w-full max-w-2xl justify-center" id="p-options">
+                        <!-- Botones generados por JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTIVIDAD 4: CUENTOS MÁGICOS (Generados por Gemini) -->
+            <div id="tab-ia-cuentos" class="tab-content hidden bounce-in">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+                            <i class="fas fa-wand-magic-sparkles text-purple-500"></i> Cuentos Mágicos
+                        </h2>
+                        <p class="text-slate-600">¡Crea tu propia historia! Elige un personaje y un lugar para que la IA escriba un cuento para ti.</p>
+                    </div>
+                </div>
+
+                <!-- Controles para crear la historia -->
+                <div class="bg-indigo-50 border border-indigo-100 rounded-3xl p-6 mb-8 flex flex-col md:flex-row gap-4 items-center justify-between">
+                    <div class="flex flex-col w-full md:w-1/3">
+                        <label class="text-indigo-900 font-semibold mb-2">1. Personaje:</label>
+                        <select id="ia-personaje" class="p-3 rounded-xl border-2 border-indigo-200 bg-white text-slate-700 outline-none focus:border-indigo-400">
+                            <option value="un perrito valiente">🐶 Perrito Valiente</option>
+                            <option value="una astronauta curiosa">👩‍🚀 Astronauta Curiosa</option>
+                            <option value="un dinosaurio amigable">🦖 Dinosaurio Amigable</option>
+                            <option value="un robot oxidado">🤖 Robot Oxidado</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col w-full md:w-1/3">
+                        <label class="text-indigo-900 font-semibold mb-2">2. Lugar:</label>
+                        <select id="ia-lugar" class="p-3 rounded-xl border-2 border-indigo-200 bg-white text-slate-700 outline-none focus:border-indigo-400">
+                            <option value="el bosque encantado">🌲 Bosque Encantado</option>
+                            <option value="la luna">🌕 La Luna</option>
+                            <option value="el fondo del mar">🌊 Fondo del Mar</option>
+                            <option value="un castillo flotante">🏰 Castillo Flotante</option>
+                        </select>
+                    </div>
+                    <div class="w-full md:w-1/3 flex items-end h-full">
+                        <button onclick="generateAIStory()" id="btn-generate-story" class="w-full mt-auto py-3 px-4 bg-gradient-to-r from-purple-500 to-indigo-500 text-white font-bold rounded-xl shadow-md hover:from-purple-600 hover:to-indigo-600 transition-all flex items-center justify-center gap-2">
+                            <span>✨ Crear mi Cuento</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contenedor del Cuento Generado -->
+                <div id="ia-story-container" class="hidden">
+                    <div class="bg-purple-50 rounded-3xl p-6 md:p-8 mb-8 relative border border-purple-100 shadow-sm">
+                        <button onclick="readAIStory()" class="absolute top-4 right-4 w-12 h-12 rounded-full bg-purple-200 text-purple-800 flex items-center justify-center hover:bg-purple-300 transition-colors shadow-sm" title="Leer en voz alta">
+                            <i class="fas fa-volume-up text-xl" id="ia-story-audio-icon"></i>
+                        </button>
+                        
+                        <h3 class="text-2xl font-bold text-purple-900 mb-4" id="ia-title">...</h3>
+                        <p class="text-purple-900/80 text-lg md:text-xl leading-relaxed" id="ia-story">...</p>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-3xl p-6 md:p-8 border border-slate-100 shadow-sm">
+                        <div class="flex items-center gap-3 mb-6">
+                            <button onclick="speakText(document.getElementById('ia-question').innerText)" class="w-10 h-10 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center hover:bg-slate-300">
+                                <i class="fas fa-volume-up"></i>
+                            </button>
+                            <h4 class="text-xl font-semibold text-slate-800" id="ia-question">...</h4>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="ia-options">
+                            <!-- Opciones de IA -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL DE ADMINISTRADOR -->
+            <div id="tab-admin" class="tab-content hidden bounce-in">
+                <div class="flex justify-between items-start mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Panel de Administración</h2>
+                        <p class="text-slate-600">Monitorea el progreso y las estadísticas de la sesión actual.</p>
+                        <p id="cloud-status" class="text-sm font-medium mt-2 text-slate-500">
+                            <i class="fas fa-spinner fa-spin"></i> Conectando a la nube...
+                        </p>
+                    </div>
+                    <button onclick="showTab('tab-silabas')" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 rounded-xl font-medium text-slate-700 transition-colors h-fit">
+                        Salir del Panel
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                    <!-- Tarjeta 1 -->
+                    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100">
+                        <h3 class="font-bold text-amber-900 mb-1">1. Sílabas</h3>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-600 text-sm">A/E:</span>
+                            <span class="font-bold"><span id="stat-silabas-correct" class="text-green-600">0</span> / <span id="stat-silabas-mistakes" class="text-red-500">0</span></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Tarjeta 2 -->
+                    <div class="bg-blue-50 p-4 rounded-2xl border border-blue-100">
+                        <h3 class="font-bold text-blue-900 mb-1">2. Lectura</h3>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-600 text-sm">A/E:</span>
+                            <span class="font-bold"><span id="stat-lectura-correct" class="text-green-600">0</span> / <span id="stat-lectura-mistakes" class="text-red-500">0</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta 3 -->
+                    <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                        <h3 class="font-bold text-indigo-900 mb-1">3. Ojo Atento</h3>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-600 text-sm">A/E:</span>
+                            <span class="font-bold"><span id="stat-palabras-correct" class="text-green-600">0</span> / <span id="stat-palabras-mistakes" class="text-red-500">0</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta 4 (IA) -->
+                    <div class="bg-purple-50 p-4 rounded-2xl border border-purple-100">
+                        <h3 class="font-bold text-purple-900 mb-1 text-sm">4. Cuentos IA</h3>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-600 text-sm">A/E:</span>
+                            <span class="font-bold"><span id="stat-cuentos-correct" class="text-green-600">0</span> / <span id="stat-cuentos-mistakes" class="text-red-500">0</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200">
+                        <h3 class="font-bold text-slate-800 mb-4">Resumen de Efectividad</h3>
+                        <div class="w-full bg-slate-200 rounded-full h-4 mb-2 overflow-hidden relative">
+                            <div id="stat-progress-bar" class="bg-slate-300 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p class="text-center text-slate-600 text-sm">
+                            Efectividad global de la sesión: <span id="stat-effectiveness" class="font-bold text-slate-800">0%</span>
+                        </p>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-indigo-50 to-purple-50 p-6 rounded-3xl border border-indigo-100">
+                        <h3 class="font-bold text-indigo-900 mb-2 flex items-center gap-2">
+                            <i class="fas fa-robot text-purple-500"></i> Consejero IA
+                        </h3>
+                        <p class="text-sm text-indigo-800 mb-4">La inteligencia artificial puede analizar los resultados actuales y darte consejos pedagógicos.</p>
+                        <button onclick="getAdminAdvice()" id="btn-ia-advice" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition-colors shadow-sm flex items-center justify-center gap-2 mb-4">
+                            <span>✨ Analizar Progreso</span>
+                        </button>
+                        <div id="ia-advice-container" class="hidden bg-white p-4 rounded-2xl border border-indigo-100 text-sm text-slate-700 h-32 overflow-y-auto">
+                            <!-- El consejo se mostrará aquí -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        // --- CONFIGURACIÓN DE LA API DE GEMINI ---
+        const apiKey = ""; // API Key proveída por el entorno
+
+        // Función de solicitud con Exponential Backoff
+        async function fetchWithRetry(url, options, retries = 5) {
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    return await response.json();
+                } catch (e) {
+                    if (i === retries - 1) throw e;
+                    await new Promise(res => setTimeout(res, delays[i]));
+                }
+            }
+        }
+        
+        // --- DATOS DE LAS ACTIVIDADES ---
+
+        // Actividad 1: Sílabas
+        const silabasData = [
+            { word: "perro", image: "🐶", syllables: ["pe", "rro"], shuffled: ["rro", "pe"] },
+            { word: "casa", image: "🏠", syllables: ["ca", "sa"], shuffled: ["sa", "ca"] },
+            { word: "pelota", image: "⚽", syllables: ["pe", "lo", "ta"], shuffled: ["ta", "pe", "lo"] },
+            { word: "manzana", image: "🍎", syllables: ["man", "za", "na"], shuffled: ["na", "man", "za"] }
+        ];
+        let currentSilabaIndex = 0;
+        let selectedSilabas = [];
+
+        // Actividad 2: Lectura
+        const lecturaData = [
+            {
+                title: "El Oso Tito",
+                story: "Tito es un oso perezoso que vive en un bosque muy verde. A Tito le encanta caminar lento, buscar miel en los árboles altos y dormir largas siestas por la tarde. Su mejor amiga es una ardilla llamada Lola.",
+                question: "¿Qué le gusta buscar a Tito en los árboles?",
+                options: ["Manzanas", "Miel", "Hojas"],
+                correctAnswer: 1 // Índice de la respuesta correcta
+            },
+            {
+                title: "La Gata Luna",
+                story: "Luna es una gata blanca con manchas negras. A ella no le gusta el agua, pero le fascina perseguir mariposas en el jardín durante las mañanas soleadas.",
+                question: "¿Qué persigue Luna en el jardín?",
+                options: ["Pájaros", "Ratones", "Mariposas"],
+                correctAnswer: 2
+            }
+        ];
+        let currentLecturaIndex = 0;
+
+        // Actividad 3: Palabras Visuales (Dislexia friendly)
+        // Se enfocan en letras que suelen confundirse (b/d, p/q, n/m)
+        const palabrasData = [
+            { image: "🐈", correct: "gato", options: ["qato", "gato", "pato"] },
+            { image: "🌞", correct: "sol", options: ["sal", "sol", "bol"] },
+            { image: "👢", correct: "bota", options: ["bota", "dota", "pota"] },
+            { image: "🖐️", correct: "mano", options: ["namo", "mano", "nano"] }
+        ];
+        let currentPalabraIndex = 0;
+
+        // --- ESTADÍSTICAS Y PANEL ADMIN ---
+        window.sessionStats = {
+            silabas: { correct: 0, mistakes: 0 },
+            lectura: { correct: 0, mistakes: 0 },
+            palabras: { correct: 0, mistakes: 0 },
+            cuentos: { correct: 0, mistakes: 0 } // Nueva métrica IA
+        };
+
+        function requestAdminAccess() {
+            // Un pequeño prompt de seguridad para evitar que los niños entren
+            const pin = prompt("Ingrese el PIN de Administrador (Para esta demo, escribe: 1234):");
+            if (pin === "1234") {
+                showTab('tab-admin');
+                window.refreshAdminUI();
+            } else if (pin !== null) {
+                alert("PIN incorrecto. Acceso denegado.");
+            }
+        }
+
+        window.refreshAdminUI = function() {
+            // Actualizar textos en las tarjetas
+            document.getElementById('stat-silabas-correct').innerText = window.sessionStats.silabas.correct;
+            document.getElementById('stat-silabas-mistakes').innerText = window.sessionStats.silabas.mistakes;
+            
+            document.getElementById('stat-lectura-correct').innerText = window.sessionStats.lectura.correct;
+            document.getElementById('stat-lectura-mistakes').innerText = window.sessionStats.lectura.mistakes;
+            
+            document.getElementById('stat-palabras-correct').innerText = window.sessionStats.palabras.correct;
+            document.getElementById('stat-palabras-mistakes').innerText = window.sessionStats.palabras.mistakes;
+
+            document.getElementById('stat-cuentos-correct').innerText = window.sessionStats.cuentos.correct;
+            document.getElementById('stat-cuentos-mistakes').innerText = window.sessionStats.cuentos.mistakes;
+
+            // Calcular efectividad global (Aciertos vs Total de intentos)
+            const totalCorrect = window.sessionStats.silabas.correct + window.sessionStats.lectura.correct + window.sessionStats.palabras.correct + window.sessionStats.cuentos.correct;
+            const totalMistakes = window.sessionStats.silabas.mistakes + window.sessionStats.lectura.mistakes + window.sessionStats.palabras.mistakes + window.sessionStats.cuentos.mistakes;
+            const totalAttempts = totalCorrect + totalMistakes;
+            
+            let percentage = 0;
+            if (totalAttempts > 0) {
+                percentage = Math.round((totalCorrect / totalAttempts) * 100);
+            }
+
+            // Actualizar barra de progreso
+            document.getElementById('stat-effectiveness').innerText = percentage + '%';
+            document.getElementById('stat-progress-bar').style.width = percentage + '%';
+            
+            // Cambiar color de la barra según el éxito
+            const progressBar = document.getElementById('stat-progress-bar');
+            progressBar.className = "h-4 rounded-full transition-all duration-500";
+            if (totalAttempts === 0) progressBar.classList.add('bg-slate-300');
+            else if (percentage >= 80) progressBar.classList.add('bg-green-500');
+            else if (percentage >= 50) progressBar.classList.add('bg-amber-400');
+            else progressBar.classList.add('bg-red-500');
+        };
+
+        window.updateAdminDashboard = function() {
+            window.refreshAdminUI();
+            if (window.saveStatsToCloud) {
+                window.saveStatsToCloud(window.sessionStats);
+            }
+        };
+
+        // --- FUNCIONES DE ACCESIBILIDAD ---
+        
+        function changeTextSize(size) {
+            document.body.classList.remove('text-size-normal', 'text-size-large', 'text-size-xlarge');
+            document.body.classList.add(`text-size-${size}`);
+        }
+
+        function changeTheme(theme) {
+            document.body.classList.remove('theme-cream', 'theme-blue', 'theme-light');
+            document.body.classList.add(`theme-${theme}`);
+        }
+
+        let isSpeaking = false;
+        const synth = window.speechSynthesis;
+
+        function speakText(text) {
+            if (synth.speaking) {
+                synth.cancel(); // Detener si ya está hablando
+            }
+            if (text === '') return;
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES'; // Intentar voz en español
+            utterance.rate = 0.85; // Hablar un poco más lento
+            utterance.pitch = 1;
+            
+            synth.speak(utterance);
+        }
+
+        // Leer historia completa de la Actividad 2
+        function readStory() {
+            const title = document.getElementById('l-title').innerText;
+            const story = document.getElementById('l-story').innerText;
+            const icon = document.getElementById('story-audio-icon');
+            
+            if (synth.speaking) {
+                synth.cancel();
+                icon.classList.remove('fa-stop');
+                icon.classList.add('fa-volume-up');
+                return;
+            }
+
+            const textToSpeak = `${title}. ${story}`;
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'es-ES';
+            utterance.rate = 0.8; 
+
+            utterance.onstart = () => {
+                icon.classList.remove('fa-volume-up');
+                icon.classList.add('fa-stop');
+            };
+            
+            utterance.onend = () => {
+                icon.classList.remove('fa-stop');
+                icon.classList.add('fa-volume-up');
+            };
+
+            synth.speak(utterance);
+        }
+
+        // --- SISTEMA DE PESTAÑAS (NAVEGACIÓN) ---
+        function showTab(tabId) {
+            // Detener audio al cambiar de pestaña
+            if(synth.speaking) synth.cancel();
+            if(document.getElementById('story-audio-icon')) {
+                document.getElementById('story-audio-icon').classList.remove('fa-stop');
+                document.getElementById('story-audio-icon').classList.add('fa-volume-up');
+            }
+
+            // Ocultar todas
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            
+            // Restablecer estilos de botones
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                // Preservar los estilos especiales del botón de cuentos
+                if(btn.id === 'btn-ia-cuentos') {
+                    btn.className = "tab-btn w-full flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-r from-purple-100 to-indigo-100 text-indigo-900 hover:from-purple-200 hover:to-indigo-200 font-medium transition-all whitespace-nowrap md:whitespace-normal border border-indigo-200";
+                } else {
+                    btn.className = "tab-btn w-full flex items-center gap-3 p-4 rounded-2xl bg-white text-slate-600 hover:bg-slate-50 font-medium transition-all whitespace-nowrap md:whitespace-normal";
+                }
+            });
+
+            // Mostrar seleccionada
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            // Resaltar botón activo
+            let btnId = tabId.replace('tab-', 'btn-');
+            let activeBtn = document.getElementById(btnId);
+            if (btnId === 'btn-ia-cuentos') {
+                activeBtn.classList.add('ring-4', 'ring-purple-300');
+            } else {
+                activeBtn.className = "tab-btn w-full flex items-center gap-3 p-4 rounded-2xl bg-amber-100 text-amber-900 font-semibold shadow-sm transition-all whitespace-nowrap md:whitespace-normal";
+            }
+        }
+
+
+        // --- LÓGICA ACTIVIDAD 1: SÍLABAS ---
+        function loadSilabaActivity() {
+            const data = silabasData[currentSilabaIndex];
+            document.getElementById('s-image').innerText = data.image;
+            selectedSilabas = [];
+            renderSilabas();
+        }
+
+        function renderSilabas() {
+            const data = silabasData[currentSilabaIndex];
+            const optionsContainer = document.getElementById('s-options');
+            const dropzoneContainer = document.getElementById('s-dropzone');
+            
+            optionsContainer.innerHTML = '';
+            dropzoneContainer.innerHTML = '';
+
+            // Renderizar dropzone (seleccionadas)
+            selectedSilabas.forEach((silaba, index) => {
+                const btn = document.createElement('button');
+                btn.className = "px-6 py-4 bg-amber-400 text-white text-2xl font-bold rounded-xl shadow-md bounce-in";
+                btn.innerText = silaba;
+                btn.onclick = () => removeSilaba(index);
+                dropzoneContainer.appendChild(btn);
+            });
+
+            // Renderizar opciones disponibles
+            data.shuffled.forEach((silaba) => {
+                // Si la sílaba no está en selectedSilabas (considerando duplicados si hubiera), mostrarla
+                // Para simplificar, comparamos conteos
+                const countInSelected = selectedSilabas.filter(s => s === silaba).length;
+                const countInShuffled = data.shuffled.filter(s => s === silaba).length;
+
+                if (countInSelected < countInShuffled) {
+                    const btn = document.createElement('button');
+                    btn.className = "px-6 py-4 bg-white border-2 border-slate-200 text-slate-700 text-2xl font-bold rounded-xl hover:border-amber-400 hover:bg-amber-50 transition-all shadow-sm";
+                    btn.innerText = silaba;
+                    btn.onclick = () => addSilaba(silaba);
+                    optionsContainer.appendChild(btn);
+                }
+            });
+        }
+
+        function addSilaba(silaba) {
+            speakText(silaba);
+            selectedSilabas.push(silaba);
+            renderSilabas();
+        }
+
+        function removeSilaba(index) {
+            selectedSilabas.splice(index, 1);
+            renderSilabas();
+        }
+
+        function resetSilabas() {
+            selectedSilabas = [];
+            renderSilabas();
+        }
+
+        function checkSilabas() {
+            const data = silabasData[currentSilabaIndex];
+            const formedWord = selectedSilabas.join('');
+            
+            if (formedWord === data.word) {
+                window.sessionStats.silabas.correct++;
+                window.updateAdminDashboard();
+                showFeedback("¡Excelente!", `Has formado la palabra <b>${data.word.toUpperCase()}</b> muy bien.`, "🎉", () => {
+                    currentSilabaIndex = (currentSilabaIndex + 1) % silabasData.length;
+                    loadSilabaActivity();
+                });
+                speakText(`¡Excelente! La palabra es ${data.word}`);
+            } else {
+                window.sessionStats.silabas.mistakes++;
+                window.updateAdminDashboard();
+                const dropzone = document.getElementById('s-dropzone');
+                dropzone.classList.add('shake-error', 'border-red-400');
+                speakText("Inténtalo de nuevo");
+                setTimeout(() => {
+                    dropzone.classList.remove('shake-error', 'border-red-400');
+                }, 400);
+            }
+        }
+
+        // --- LÓGICA ACTIVIDAD 2: LECTURA ---
+        function loadLecturaActivity() {
+            const data = lecturaData[currentLecturaIndex];
+            document.getElementById('l-title').innerText = data.title;
+            document.getElementById('l-story').innerText = data.story;
+            document.getElementById('l-question').innerText = data.question;
+
+            const optionsContainer = document.getElementById('l-options');
+            optionsContainer.innerHTML = '';
+
+            data.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "p-4 bg-white border-2 border-slate-200 rounded-2xl text-lg font-medium text-slate-700 hover:border-blue-400 hover:bg-blue-50 transition-all shadow-sm flex items-center justify-center gap-2";
+                
+                // Botón de audio individual para la opción
+                const audioBtn = document.createElement('span');
+                audioBtn.innerHTML = '<i class="fas fa-volume-up text-slate-400 text-sm"></i>';
+                audioBtn.className = "w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center mr-2";
+                audioBtn.onclick = (e) => {
+                    e.stopPropagation(); // Evitar seleccionar la respuesta al hacer clic en audio
+                    speakText(opt);
+                };
+
+                const textSpan = document.createElement('span');
+                textSpan.innerText = opt;
+
+                btn.appendChild(audioBtn);
+                btn.appendChild(textSpan);
+                btn.onclick = () => checkLectura(index);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkLectura(selectedIndex) {
+            const data = lecturaData[currentLecturaIndex];
+            if (selectedIndex === data.correctAnswer) {
+                window.sessionStats.lectura.correct++;
+                window.updateAdminDashboard();
+                showFeedback("¡Felicidades!", "Has prestado mucha atención a la lectura.", "🧠", () => {
+                    currentLecturaIndex = (currentLecturaIndex + 1) % lecturaData.length;
+                    loadLecturaActivity();
+                });
+                speakText("¡Felicidades! Respuesta correcta.");
+            } else {
+                window.sessionStats.lectura.mistakes++;
+                window.updateAdminDashboard();
+                speakText("Esa no es. Intenta recordar la historia.");
+                // Feedback visual de error
+                const btns = document.getElementById('l-options').children;
+                btns[selectedIndex].classList.add('shake-error', 'border-red-300', 'bg-red-50');
+                setTimeout(() => {
+                    btns[selectedIndex].classList.remove('shake-error', 'border-red-300', 'bg-red-50');
+                }, 400);
+            }
+        }
+
+        // --- LÓGICA ACTIVIDAD 3: PALABRAS (OJO ATENTO) ---
+        function loadPalabrasActivity() {
+            const data = palabrasData[currentPalabraIndex];
+            document.getElementById('p-image').innerText = data.image;
+            
+            const optionsContainer = document.getElementById('p-options');
+            optionsContainer.innerHTML = '';
+
+            data.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = "flex-1 py-5 bg-white border-2 border-slate-200 rounded-2xl text-3xl font-bold text-slate-700 hover:border-indigo-400 hover:bg-indigo-50 transition-all shadow-sm tracking-widest";
+                btn.innerText = opt;
+                btn.onclick = () => checkPalabra(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkPalabra(selectedWord, btnElement) {
+            const data = palabrasData[currentPalabraIndex];
+            if (selectedWord === data.correct) {
+                window.sessionStats.palabras.correct++;
+                window.updateAdminDashboard();
+                showFeedback("¡Buen ojo!", `Escribiste correctamente <b>${data.correct}</b>.`, "👁️", () => {
+                    currentPalabraIndex = (currentPalabraIndex + 1) % palabrasData.length;
+                    loadPalabrasActivity();
+                });
+                speakText("¡Muy bien! Buen ojo.");
+            } else {
+                window.sessionStats.palabras.mistakes++;
+                window.updateAdminDashboard();
+                speakText("Cuidado con las letras. Inténtalo de nuevo.");
+                btnElement.classList.add('shake-error', 'border-red-300', 'bg-red-50', 'text-red-500');
+                setTimeout(() => {
+                    btnElement.classList.remove('shake-error', 'border-red-300', 'bg-red-50', 'text-red-500');
+                }, 400);
+            }
+        }
+
+        // --- LÓGICA ACTIVIDAD 4: CUENTOS MÁGICOS (GEMINI IA) ---
+        let currentAILessonData = null;
+
+        async function generateAIStory() {
+            const btn = document.getElementById('btn-generate-story');
+            const originalText = btn.innerHTML;
+            const container = document.getElementById('ia-story-container');
+            
+            // UI Carga
+            btn.innerHTML = `<div class="spinner"></div> <span>Creando magia...</span>`;
+            btn.disabled = true;
+            btn.classList.add('opacity-70');
+            container.classList.add('hidden');
+
+            const personaje = document.getElementById('ia-personaje').value;
+            const lugar = document.getElementById('ia-lugar').value;
+
+            const promptText = `Escribe un cuento muy corto (máximo 4 oraciones) para un niño de 7 años con dislexia. Usa lenguaje súper sencillo, oraciones simples y palabras fáciles de leer. El personaje principal es: ${personaje}. El lugar es: ${lugar}. Además, crea una pregunta de opción múltiple muy fácil sobre el cuento para comprobar su comprensión.`;
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: { 
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            titulo: { type: "STRING" },
+                            cuento: { type: "STRING" },
+                            pregunta: { type: "STRING" },
+                            opciones: { type: "ARRAY", items: { type: "STRING" } },
+                            respuesta_correcta_index: { type: "INTEGER" }
+                        },
+                        required: ["titulo", "cuento", "pregunta", "opciones", "respuesta_correcta_index"]
+                    }
+                }
+            };
+
+            try {
+                const response = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const jsonText = response.candidates[0].content.parts[0].text;
+                currentAILessonData = JSON.parse(jsonText);
+
+                // Renderizar la UI con la respuesta
+                document.getElementById('ia-title').innerText = currentAILessonData.titulo;
+                document.getElementById('ia-story').innerText = currentAILessonData.cuento;
+                document.getElementById('ia-question').innerText = currentAILessonData.pregunta;
+
+                const optionsContainer = document.getElementById('ia-options');
+                optionsContainer.innerHTML = '';
+
+                currentAILessonData.opciones.forEach((opt, index) => {
+                    const btnOpt = document.createElement('button');
+                    btnOpt.className = "p-4 bg-white border-2 border-slate-200 rounded-2xl text-lg font-medium text-slate-700 hover:border-purple-400 hover:bg-purple-50 transition-all shadow-sm flex items-center justify-center gap-2";
+                    
+                    const audioBtn = document.createElement('span');
+                    audioBtn.innerHTML = '<i class="fas fa-volume-up text-slate-400 text-sm"></i>';
+                    audioBtn.className = "w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center mr-2";
+                    audioBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        speakText(opt);
+                    };
+
+                    const textSpan = document.createElement('span');
+                    textSpan.innerText = opt;
+
+                    btnOpt.appendChild(audioBtn);
+                    btnOpt.appendChild(textSpan);
+                    btnOpt.onclick = () => checkAIQuestion(index, btnOpt);
+                    optionsContainer.appendChild(btnOpt);
+                });
+
+                container.classList.remove('hidden');
+                container.classList.add('bounce-in');
+
+            } catch (error) {
+                console.error("Error al generar cuento con IA:", error);
+                alert("Uy, hubo un pequeño problema creando el cuento. ¡Inténtalo de nuevo!");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                btn.classList.remove('opacity-70');
+            }
+        }
+
+        function checkAIQuestion(selectedIndex, btnElement) {
+            if (!currentAILessonData) return;
+
+            if (selectedIndex === currentAILessonData.respuesta_correcta_index) {
+                window.sessionStats.cuentos.correct++;
+                window.updateAdminDashboard();
+                showFeedback("¡Súper Estrella!", "¡Entendiste el cuento a la perfección!", "🌟", () => {
+                    document.getElementById('ia-story-container').classList.add('hidden');
+                });
+                speakText("¡Súper estrella! Respuesta correcta.");
+            } else {
+                window.sessionStats.cuentos.mistakes++;
+                window.updateAdminDashboard();
+                speakText("Casi lo tienes. Vuelve a revisar el cuento.");
+                btnElement.classList.add('shake-error', 'border-red-300', 'bg-red-50');
+                setTimeout(() => {
+                    btnElement.classList.remove('shake-error', 'border-red-300', 'bg-red-50');
+                }, 400);
+            }
+        }
+
+        function readAIStory() {
+            if (!currentAILessonData) return;
+            const textToSpeak = `${currentAILessonData.titulo}. ${currentAILessonData.cuento}`;
+            const icon = document.getElementById('ia-story-audio-icon');
+            
+            if (synth.speaking) {
+                synth.cancel();
+                icon.classList.remove('fa-stop');
+                icon.classList.add('fa-volume-up');
+                return;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'es-ES';
+            utterance.rate = 0.8; 
+
+            utterance.onstart = () => {
+                icon.classList.remove('fa-volume-up');
+                icon.classList.add('fa-stop');
+            };
+            
+            utterance.onend = () => {
+                icon.classList.remove('fa-stop');
+                icon.classList.add('fa-volume-up');
+            };
+
+            synth.speak(utterance);
+        }
+
+        // --- LÓGICA DE CONSEJERO IA (ADMIN) ---
+        async function getAdminAdvice() {
+            const btn = document.getElementById('btn-ia-advice');
+            const container = document.getElementById('ia-advice-container');
+            const originalText = btn.innerHTML;
+
+            btn.innerHTML = `<div class="spinner border-white border-l-transparent"></div> <span>Analizando...</span>`;
+            btn.disabled = true;
+            container.classList.remove('hidden');
+            container.innerHTML = `<div class="text-slate-400 text-center mt-6 flex flex-col items-center"><div class="spinner border-indigo-300 border-l-transparent mb-2"></div>Pensando los mejores consejos...</div>`;
+
+            const statsStr = `
+                Sílabas: ${window.sessionStats.silabas.correct} bien, ${window.sessionStats.silabas.mistakes} mal.
+                Lectura Básica: ${window.sessionStats.lectura.correct} bien, ${window.sessionStats.lectura.mistakes} mal.
+                Discriminación visual (Ojo Atento): ${window.sessionStats.palabras.correct} bien, ${window.sessionStats.palabras.mistakes} mal.
+                Lectura Mágica (IA): ${window.sessionStats.cuentos.correct} bien, ${window.sessionStats.cuentos.mistakes} mal.
+            `;
+
+            const promptText = `Eres un experto en pedagogía para niños con dislexia. Un alumno acaba de terminar una sesión en su app con estos resultados: ${statsStr}. 
+            Por favor, da 2 consejos breves, amables y prácticos (máximo 80 palabras en total) para el profesor o padre sobre cómo apoyarlo basándote explícitamente en dónde tuvo más errores.`;
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                systemInstruction: { parts: [{ text: "Responde siempre en español con tono alentador y profesional. No uses Markdown, solo texto plano o guiones simples."}] }
+            };
+
+            try {
+                const response = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const textAdvice = response.candidates[0].content.parts[0].text;
+                container.innerHTML = `<p class="whitespace-pre-wrap">${textAdvice}</p>`;
+
+            } catch (error) {
+                console.error("Error al obtener consejo de IA:", error);
+                container.innerHTML = `<p class="text-red-500">No se pudo conectar con el Consejero IA. Inténtalo más tarde.</p>`;
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // --- SISTEMA DE FEEDBACK (MODAL) ---
+        let onFeedbackCloseCallback = null;
+
+        function showFeedback(title, text, icon, callback) {
+            document.getElementById('feedback-title').innerText = title;
+            document.getElementById('feedback-text').innerHTML = text;
+            document.getElementById('feedback-icon').innerText = icon;
+            
+            const modal = document.getElementById('feedback-modal');
+            const content = document.getElementById('feedback-content');
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+
+            onFeedbackCloseCallback = callback;
+        }
+
+        function closeFeedback() {
+            const modal = document.getElementById('feedback-modal');
+            const content = document.getElementById('feedback-content');
+            
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                if (onFeedbackCloseCallback) {
+                    onFeedbackCloseCallback();
+                    onFeedbackCloseCallback = null;
+                }
+            }, 200);
+        }
+
+        // --- INICIALIZACIÓN ---
+        window.onload = () => {
+            loadSilabaActivity();
+            loadLecturaActivity();
+            loadPalabrasActivity();
+        };
+
+    </script>
+
+    <!-- Script de Firebase (Módulo de Base de Datos en la Nube) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        let app, auth, db, currentUser, currentAppId;
+
+        // Función global para guardar estadísticas en la nube
+        window.saveStatsToCloud = async (stats) => {
+            if (!currentUser || !db) return;
+            const statsRef = doc(db, 'artifacts', currentAppId, 'users', currentUser.uid, 'progress', 'stats');
+            try {
+                // Guardamos con merge para no sobrescribir datos de otras actividades si existieran
+                await setDoc(statsRef, stats, { merge: true });
+            } catch (e) {
+                console.error("Error Guardando en Firebase:", e);
+            }
+        };
+
+        try {
+            currentAppId = 'aprendiendo-letras-app';
+            
+            // Configuración de Firebase proporcionada para tu proyecto
+            const firebaseConfig = {
+                apiKey: "AIzaSyAW1v_Xhb1dy1mJ57pCt9hO0houUCkOimU",
+                authDomain: "aprendiendo-con-las-letras.firebaseapp.com",
+                projectId: "aprendiendo-con-las-letras",
+                storageBucket: "aprendiendo-con-las-letras.firebasestorage.app",
+                messagingSenderId: "182390690485",
+                appId: "1:182390690485:web:661a9367c9aad32bdc64fc",
+                measurementId: "G-EL10CEVT7Q"
+            };
+            
+            if (firebaseConfig) {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Al usar tu propio proyecto, usamos inicio de sesión anónimo
+                const initAuth = async () => {
+                    try {
+                        await signInAnonymously(auth);
+                    } catch (error) {
+                        console.error("Error en autenticación anónima:", error);
+                        const statusEl = document.getElementById('cloud-status');
+                        if(statusEl) statusEl.innerHTML = '<i class="fas fa-exclamation-triangle text-red-500"></i> Error de Autenticación';
+                    }
+                };
+                initAuth();
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    const statusEl = document.getElementById('cloud-status');
+                    
+                    if (user) {
+                        if (statusEl) {
+                            statusEl.innerHTML = '<i class="fas fa-cloud text-green-500"></i> Sincronizado con la base de datos';
+                        }
+                        
+                        // Escuchar datos de la nube en tiempo real (por si se abre en otro dispositivo)
+                        const statsRef = doc(db, 'artifacts', currentAppId, 'users', user.uid, 'progress', 'stats');
+                        onSnapshot(statsRef, (docSnap) => {
+                            if (docSnap.exists()) {
+                                const data = docSnap.data();
+                                // Sincronizar hacia abajo
+                                window.sessionStats.silabas = data.silabas || { correct: 0, mistakes: 0 };
+                                window.sessionStats.lectura = data.lectura || { correct: 0, mistakes: 0 };
+                                window.sessionStats.palabras = data.palabras || { correct: 0, mistakes: 0 };
+                                window.sessionStats.cuentos = data.cuentos || { correct: 0, mistakes: 0 };
+                                
+                                // Actualizar la interfaz visual sin re-guardar
+                                if (window.refreshAdminUI) window.refreshAdminUI();
+                            }
+                        }, (err) => {
+                            console.error("Error leyendo de Firebase: ", err);
+                        });
+                    } else {
+                        if (statusEl) {
+                            statusEl.innerHTML = '<i class="fas fa-cloud-arrow-down text-slate-400"></i> Nube desconectada';
+                        }
+                    }
+                });
+            }
+        } catch (e) {
+            console.error("Firebase no disponible o no configurado correctamente en el entorno.", e);
+        }
+    </script>
+</body>
+</html>
